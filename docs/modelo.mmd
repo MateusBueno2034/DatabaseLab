@@ -1,0 +1,107 @@
+---
+title: DatabaseLab · Modelo relacional
+config:
+  theme: base
+  htmlLabels: false
+  themeVariables:
+    fontFamily: "Segoe UI, Arial, sans-serif"
+    fontSize: "15px"
+    primaryColor: "#e0eeff"
+    primaryTextColor: "#132540"
+    primaryBorderColor: "#396189"
+    lineColor: "#405975"
+    tertiaryColor: "#f1f7ff"
+---
+erDiagram
+    direction TB
+    CUSTOMER ||..o{ ADDRESS : cadastra
+    ADDRESS ||..o{ SALES_ORDER : "endereço do cliente"
+    CATEGORY o|..o{ CATEGORY : hierarquia
+    CATEGORY ||..o{ PRODUCT : classifica
+    SUPPLIER ||--o{ SUPPLIER_PRODUCT : cota
+    PRODUCT ||--o{ SUPPLIER_PRODUCT : tem
+    SALES_ORDER ||--|{ ORDER_ITEM : contém
+    PRODUCT ||--o{ ORDER_ITEM : compõe
+    SALES_ORDER ||..o{ PAYMENT : recebe
+    SALES_ORDER ||--o| DELIVERY : expede
+    PRODUCT ||..o{ STOCK_MOVEMENT : registra
+    ORDER_ITEM o|..o{ STOCK_MOVEMENT : "origina saída ou devolução"
+
+    CUSTOMER {
+        bigint customer_id PK
+        text name
+        text email UK
+        timestamptz created_at
+    }
+    ADDRESS {
+        bigint address_id PK
+        bigint customer_id FK
+        text street
+        text city
+        char_2 state
+        char_8 postal_code
+    }
+    CATEGORY {
+        bigint category_id PK
+        bigint parent_id FK
+        text name
+    }
+    PRODUCT {
+        bigint product_id PK
+        bigint category_id FK
+        text sku UK
+        text name
+        money_brl list_price
+        money_brl unit_cost
+        integer stock_on_hand
+        integer reorder_point
+        boolean active
+    }
+    SUPPLIER {
+        bigint supplier_id PK
+        text code UK
+        text name
+    }
+    SUPPLIER_PRODUCT {
+        bigint supplier_id PK, FK
+        bigint product_id PK, FK
+        money_brl quoted_cost
+        smallint lead_days
+    }
+    SALES_ORDER {
+        bigint order_id PK
+        bigint customer_id FK "FK composta"
+        bigint address_id FK "FK composta"
+        timestamptz ordered_at
+        text status
+    }
+    ORDER_ITEM {
+        bigint order_id PK, FK
+        bigint product_id PK, FK
+        integer quantity
+        money_brl unit_price
+        money_brl unit_cost
+    }
+    PAYMENT {
+        bigint payment_id PK
+        bigint order_id FK
+        text reference UK
+        money_brl amount
+        text method
+        text status
+        timestamptz recorded_at
+    }
+    STOCK_MOVEMENT {
+        bigint movement_id PK
+        bigint product_id FK
+        bigint order_id FK "nulo para recebimento"
+        text kind
+        integer delta
+        timestamptz moved_at
+    }
+    DELIVERY {
+        bigint order_id PK, FK
+        text tracking_code UK
+        timestamptz shipped_at
+        timestamptz delivered_at
+    }
