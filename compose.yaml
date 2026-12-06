@@ -1,6 +1,11 @@
 services:
   db:
-    image: postgres:18.7-trixie@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    build:
+      context: .
+      target: runtime
+    network_mode: none
+    security_opt:
+      - no-new-privileges:true
     environment: &db_env
       POSTGRES_DB: ${POSTGRES_DB:-databaselab}
       POSTGRES_USER: ${POSTGRES_USER:-lab_bootstrap}
@@ -13,7 +18,7 @@ services:
       timeout: 3s
       retries: 30
     volumes:
-      - pgdata:/var/lib/postgresql
+      - pgdata_alpine:/var/lib/postgresql
       - ./sql:/lab/sql:ro
       - ./scripts:/lab/scripts:ro
       - ./benchmarks:/lab/benchmarks:ro
@@ -22,7 +27,11 @@ services:
   test-db:
     profiles: ["test"]
     build:
-      context: ./tests
+      context: .
+      target: test
+    network_mode: none
+    security_opt:
+      - no-new-privileges:true
     environment: *db_env
     healthcheck: *db_health
     tmpfs:
@@ -33,4 +42,4 @@ services:
       - ./tests:/lab/tests:ro
 
 volumes:
-  pgdata:
+  pgdata_alpine:
