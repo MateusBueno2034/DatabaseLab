@@ -1,6 +1,6 @@
 BEGIN;
 SET search_path = tap, pg_catalog;
-SELECT plan(50);
+SELECT plan(56);
 
 \ir fixture.sql
 
@@ -95,6 +95,14 @@ SELECT ok(NOT has_function_privilege('lab_reader', 'shop.place_order(bigint,bigi
 SELECT ok(NOT has_schema_privilege('lab_reader', 'public', 'USAGE'), 'Leitor sem acesso ao schema public');
 SELECT ok(NOT has_schema_privilege('lab_operator', 'shop', 'CREATE'), 'Operador não pode criar objetos no schema');
 SELECT ok(NOT has_database_privilege('lab_reader', current_database(), 'TEMP'), 'Leitor não cria objetos temporários');
+
+REFRESH MATERIALIZED VIEW shop.monthly_revenue;
+SELECT is((SELECT count(*) FROM shop.sales_line), 1::bigint, 'Analytics inclui só a captura');
+SELECT is((SELECT sum(revenue) FROM shop.monthly_revenue), 11.00::numeric, 'Resumo mensal reflete captura');
+SELECT is((SELECT sum(orders) FROM shop.monthly_revenue), 1::numeric, 'Resumo conta pedidos distintos');
+SELECT ok(has_table_privilege('lab_analyst', 'shop.sales_line', 'SELECT'), 'Analista lê fatos sem nome ou email');
+SELECT ok(has_table_privilege('lab_analyst', 'shop.monthly_revenue', 'SELECT'), 'Analista lê agregado mensal');
+SELECT ok(NOT has_table_privilege('lab_reader', 'shop.sales_line', 'SELECT'), 'Leitor sem acesso aos fatos');
 
 SELECT * FROM finish();
 ROLLBACK;

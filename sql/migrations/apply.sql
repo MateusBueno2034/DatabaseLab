@@ -18,4 +18,9 @@ SELECT NOT EXISTS (SELECT FROM lab_meta.migration WHERE version = 2) AS pending 
     \ir 002_operations.sql
     INSERT INTO lab_meta.migration (version) VALUES (2);
 \endif
+SELECT NOT EXISTS (SELECT FROM lab_meta.migration WHERE version = 3) AS pending \gset
+\if :pending
+    \ir 003_analytics.sql
+    INSERT INTO lab_meta.migration (version) VALUES (3);
+\endif
 COMMIT;
