@@ -15,6 +15,7 @@ services:
       - pgdata:/var/lib/postgresql
       - ./sql:/lab/sql:ro
       - ./scripts:/lab/scripts:ro
+      - ./benchmarks:/lab/benchmarks:ro
 
   test-db:
     profiles: ["test"]
